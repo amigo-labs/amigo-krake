@@ -128,21 +128,21 @@ No rate limit beyond the existing ones: the endpoint needs a login (or the
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
-| AC-09 |      | open   |        |
-| AC-10 |      | open   |        |
-| AC-11 |      | open   |        |
-| AC-12 |      | open   |        |
-| AC-13 |      | open   |        |
-| AC-14 |      | open   |        |
-| AC-15 |      | open   |        |
+| AC-01 | `ac01_a_new_password_replaces_the_old_one` (crates/server/tests/account_tests.rs) | built | |
+| AC-02 | `ac02_a_new_username_keeps_the_password` (crates/server/tests/account_tests.rs) | built | |
+| AC-03 | `ac03_username_and_password_change_together` (crates/server/tests/account_tests.rs) | built | |
+| AC-04 | `ac04_whitespace_and_missing_fields_keep_what_is_stored` (crates/server/tests/account_tests.rs) | built | |
+| AC-05 | `ac05_invalid_input_is_refused_and_changes_nothing` (crates/server/tests/account_tests.rs), `account::tests::username_rules`, `account::tests::password_rules` (crates/server/src/account.rs) | built | |
+| AC-06 | `ac06_other_browser_sessions_are_signed_out` (crates/server/tests/account_tests.rs) | built | |
+| AC-07 | `ac07_tokens_devices_and_desktop_sessions_keep_working`, `ac07_a_desktop_session_may_change_the_login_and_stays_desktop` (crates/server/tests/account_tests.rs) | built | |
+| AC-08 | `ac08_tokens_may_not_change_the_login` (crates/server/tests/account_tests.rs) | built | |
+| AC-09 | `ac09_a_request_let_in_without_login_may_change_it` (crates/server/tests/account_tests.rs) | built | |
+| AC-10 | `ac10_put_config_never_changes_the_login` (crates/server/tests/account_tests.rs) | built | |
+| AC-11 | `ac11_a_stale_config_does_not_undo_a_login_change_and_vice_versa` (crates/server/tests/account_tests.rs) | built | |
+| AC-12 | "the account form (AC-12)" (web-ui/test/settingsAccount.dom.test.ts), "accountFormState (AC-12)" (web-ui/test/account.test.ts) | built | |
+| AC-13 | "saving a change (AC-13)" (web-ui/test/settingsAccount.dom.test.ts) | built | |
+| AC-14 | "accountErrorKey (AC-12, AC-14)" (web-ui/test/account.test.ts), "German texts (AC-14)" (web-ui/test/settingsAccount.dom.test.ts), `i18nKeys.test.ts` | built | |
+| AC-15 | `ac15_downloads_follow_the_renamed_admin` (crates/server/tests/account_tests.rs) | built | |
 
 ## Decisions
 
@@ -152,3 +152,22 @@ No rate limit beyond the existing ones: the endpoint needs a login (or the
   devices and desktop sessions stay — the user's choice.
 - 2026-11-26: Config writes are atomic now (separate fix), so a failed save
   leaves the old login on disk; the out-of-scope item about it is gone.
+- 2026-11-30, spec-build: the endpoint is `PUT /api/v1/account` as proposed
+  (new public REST route, `crates/server/src/account.rs`), mounted next to
+  `/login` behind `require_auth`, because it needs the principal.
+- 2026-11-30: an unknown request shape (wrong type, not an object, not JSON)
+  answers `400 invalid_body`; unknown extra fields are ignored like
+  everywhere else in the API.
+- 2026-11-30: a change requested while no admin username is stored answers
+  `409 setup_required`; in practice the setup guard answers first (`503`).
+- 2026-11-30: the session that made the change is checked again after the
+  config lock is taken, so a change signed out while waiting (two admins
+  changing one after the other) gets `401` and changes nothing.
+- 2026-11-30: open WebSockets of login sessions now check their session row
+  again after every config change (the same epoch the login mode uses): a
+  signed-out session's socket closes, the renamed session's socket follows
+  the new username (AC-15), so the UI needs no reconnect.
+- 2026-11-30: the account form is its own component (`SettingsAccount`)
+  inside Settings ▸ Security; it writes the new username into the loaded
+  config so a later settings save shows it, and the server ignores it there
+  anyway (AC-10).
