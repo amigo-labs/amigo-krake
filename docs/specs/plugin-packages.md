@@ -210,8 +210,8 @@ Terms used below:
 | AC-14 | `test_filester_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) running plugins/hosters/filester/plugin.spec.ts ("AC-14: …") | verified | b4e0d69 |
 | AC-15 | `test_filester_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) ("AC-15: …") | verified | b4e0d69 |
 | AC-16 | `test_gofile_plugin_spec_passes`, `test_bunkr_plugin_spec_passes`, `test_filester_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) ("AC-16: …" pattern tests and the host check in every resolve test) | verified | b4e0d69 |
-| AC-17 | `test_filester_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) ("filester.si links are the same site …") | open | |
-| AC-18 | `test_gofile_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) ("a file with only a directLink is still listed") | open | |
+| AC-17 | `test_filester_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) ("filester.si links are the same site …") | built | |
+| AC-18 | `test_gofile_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) ("a file with only a directLink is still listed") | built | |
 
 ## Summary
 
@@ -246,3 +246,8 @@ Terms used below:
   `directLink`, and so does this plugin now. Added as AC-18. Not confirmed
   against the live API (no access from the session), so the user checks the
   link after the update.
+- 2026-11-30, spec-build: the code and tests for AC-17 and AC-18 came with
+  the two bug fixes (ea3ea9c, 02ef834). Red run: both spec tests fail with
+  the plugin sources of the commits before the fixes ("filester.si file
+  link", "a file with only a directLink is still listed") and pass with the
+  current ones.
