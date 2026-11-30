@@ -1,5 +1,5 @@
 ---
-status: todo
+status: implemented
 created: 2026-11-22
 size: M
 design: [AGENTS.md "Plugin-System" (Plugin-Interface, DownloadInfo), AGENTS.md "Core-Features" (Queue & Scheduler), docs/plugin-api.md (resolve, DownloadPackage), docs/architecture.md]
@@ -129,10 +129,10 @@ Terms used below:
   plugin's `urlPattern` matches its own link forms (gofile `/d/`; bunkr
   `/a/`, `/f/`, `/v/`, `/i/`, `/d/` on bunkr domains; filester `/d/`, `/f/`)
   and neither its file servers' direct URLs nor other hosts.
-- [ ] AC-17 (event): When a filester.si file or folder link is added, then the
+- [x] AC-17 (event): When a filester.si file or folder link is added, then the
   filester plugin resolves it like the same filester.me link, with every
   request still going to filester.me.
-- [ ] AC-18 (event): When a gofile folder lists a file with a `directLink`
+- [x] AC-18 (event): When a gofile folder lists a file with a `directLink`
   but no `link`, then the gofile plugin returns that file with the
   `directLink` as its download URL.
 
@@ -210,17 +210,18 @@ Terms used below:
 | AC-14 | `test_filester_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) running plugins/hosters/filester/plugin.spec.ts ("AC-14: …") | verified | b4e0d69 |
 | AC-15 | `test_filester_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) ("AC-15: …") | verified | b4e0d69 |
 | AC-16 | `test_gofile_plugin_spec_passes`, `test_bunkr_plugin_spec_passes`, `test_filester_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) ("AC-16: …" pattern tests and the host check in every resolve test) | verified | b4e0d69 |
-| AC-17 | `test_filester_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) ("filester.si links are the same site …") | built | |
-| AC-18 | `test_gofile_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) ("a file with only a directLink is still listed") | built | |
+| AC-17 | `test_filester_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) running plugins/hosters/filester/plugin.spec.ts ("filester.si links are the same site and resolve through filester.me") | verified | ea3ea9c |
+| AC-18 | `test_gofile_plugin_spec_passes` (crates/plugin-runtime/tests/spec_runner.rs) running plugins/hosters/gofile/plugin.spec.ts ("a file with only a directLink is still listed") | verified | 02ef834 |
 
 ## Summary
 
-> Completed: 2026-11-22
+> Completed: 2026-11-30
 
 - Krake queues every entry of a resolved plugin package in package order; a package of more than one entry goes into a folder named after the package, made safe (fallback: the plugin id), inside the download or category folder.
 - Entry headers and cookies are merged into one header set, stored in the download's metadata (`request_headers`), and sent on every transfer request, including after retries and restarts. The headers Krake sets itself are dropped. They never show in REST responses, WebSocket events or history.
 - An entry that the same plugin claims is resolved one level deeper; failed and deeper entries are skipped and logged. An add that queues nothing fails and names the plugin. `POST /api/v1/downloads` answers `ids` in package order next to `id`.
 - New hoster plugins for gofile.io (folders, guest account cookie), bunkr (albums, files with the XOR-decrypted URL and a Referer) and filester.me (files, paged folders), each tested offline through `spec_runner`.
+- The filester plugin also accepts filester.si links and still sends every request to filester.me; the gofile plugin lists a file that carries only a `directLink`.
 
 ## Decisions
 
