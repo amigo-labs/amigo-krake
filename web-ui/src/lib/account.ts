@@ -9,7 +9,7 @@ export interface AccountForm {
 }
 
 export interface AccountFormState {
-  /** Both password entries are filled in and differ. */
+  /** The two password entries differ. */
   mismatch: boolean;
   canSave: boolean;
 }
