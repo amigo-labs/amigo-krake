@@ -1,6 +1,7 @@
 //! Library of the `krake-server` crate — the API router, middleware and background tasks.
 //! Shared by the `krake-server` binary (`main.rs`) and the integration tests.
 
+pub mod account;
 pub mod api;
 pub mod auth;
 pub mod background;
@@ -194,6 +195,7 @@ pub async fn build_full_test_router(
 
     let open = setup::setup_router(state.clone(), auth_state.clone())
         .merge(login::login_router(state.clone(), auth_state.clone()))
+        .merge(account::account_router(state.clone(), auth_state.clone()))
         .merge(pairing::pairing_router(state.clone(), auth_state.clone()));
 
     protected.merge(open).layer(setup_guard_layer)

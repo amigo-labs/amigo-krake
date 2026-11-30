@@ -570,9 +570,12 @@ POST   /updates/core
 POST   /updates/plugins/{id}
 POST   /updates/plugins/{id}/install
 
-# Config (single unified TOML resource)
+# Config (single unified TOML resource; never the admin login)
 GET    /config
 PUT    /config
+
+# Admin login (browser, desktop or auth_mode sessions only)
+PUT    /account                           # {username?, password?}
 
 # Feedback (in-app crash/bug reporting → GitHub Issues)
 POST   /feedback
