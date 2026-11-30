@@ -198,6 +198,15 @@ impl OwnerCache {
         self.map.insert(id, (owner, self.tick));
     }
 
+    /// Point every cached entry owned by `old` at `new`.
+    fn rename_owner(&mut self, old: &str, new: &str) {
+        for (owner, _) in self.map.values_mut() {
+            if owner.as_deref() == Some(old) {
+                *owner = Some(new.to_string());
+            }
+        }
+    }
+
     #[cfg(test)]
     fn len(&self) -> usize {
         self.map.len()
@@ -289,6 +298,18 @@ impl Coordinator {
             .await
             .insert(id.to_string(), owner.clone());
         owner
+    }
+
+    /// Move every download owned by `old` to `new`, in storage and in the
+    /// owner cache, so sessions of the renamed user keep their downloads
+    /// (spec `change-credentials`, AC-15).
+    pub async fn rename_download_owner(&self, old: &str, new: &str) -> Result<(), crate::Error> {
+        // Hold the cache while storage changes, so a lookup in between cannot
+        // cache the old owner again.
+        let mut owners = self.owners.lock().await;
+        self.storage.rename_download_owner(old, new).await?;
+        owners.rename_owner(old, new);
+        Ok(())
     }
 
     /// Get the event sender (for wiring captcha manager, notifications, etc.)
