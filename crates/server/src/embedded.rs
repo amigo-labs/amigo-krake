@@ -20,8 +20,8 @@ use krake_plugin_runtime::updater::PluginUpdater;
 
 use crate::update_api::DesktopUpdater;
 use crate::{
-    api, auth, background, clicknload, desktop_session, feedback, login, nzbget_api, pairing,
-    resolver, security_headers_layer, setup, static_files, update_api, webhooks, ws,
+    account, api, auth, background, clicknload, desktop_session, feedback, login, nzbget_api,
+    pairing, resolver, security_headers_layer, setup, static_files, update_api, webhooks, ws,
 };
 
 /// Everything [`serve`] needs; the binary builds it from env and config, the
@@ -309,6 +309,7 @@ pub async fn serve(opts: ServeOptions) -> anyhow::Result<ServerHandle> {
     // pairing endpoints).
     let mut open = setup::setup_router(state.clone(), auth_state.clone())
         .merge(login::login_router(state.clone(), auth_state.clone()))
+        .merge(account::account_router(state.clone(), auth_state.clone()))
         .merge(pairing::pairing_router(state.clone(), auth_state.clone()));
     if let Some(desktop) = &desktop {
         open = open.merge(desktop_session::desktop_session_router(

@@ -1011,6 +1011,16 @@ impl Storage {
         Ok(())
     }
 
+    /// Move every download owned by `old` to `new`.
+    pub async fn rename_download_owner(&self, old: &str, new: &str) -> Result<u64, crate::Error> {
+        let db = self.db.lock().await;
+        let n = db.execute(
+            "UPDATE downloads SET owner = ?1 WHERE owner = ?2",
+            rusqlite::params![new, old],
+        )?;
+        Ok(n as u64)
+    }
+
     // --- Sessions (browser login cookies) ---
 
     pub async fn create_session(&self, row: &SessionRow) -> Result<(), crate::Error> {
@@ -1051,6 +1061,31 @@ impl Storage {
     pub async fn delete_session(&self, id: &str) -> Result<(), crate::Error> {
         let db = self.db.lock().await;
         db.execute("DELETE FROM sessions WHERE id = ?1", rusqlite::params![id])?;
+        Ok(())
+    }
+
+    /// Sign out every session of `username` except the one with id `keep`
+    /// (spec `change-credentials`, AC-06). Returns how many were deleted.
+    pub async fn delete_sessions_of_user(
+        &self,
+        username: &str,
+        keep: Option<&str>,
+    ) -> Result<u64, crate::Error> {
+        let db = self.db.lock().await;
+        let n = db.execute(
+            "DELETE FROM sessions WHERE username = ?1 AND id IS NOT ?2",
+            rusqlite::params![username, keep],
+        )?;
+        Ok(n as u64)
+    }
+
+    /// Move the session `id` to the user `username`.
+    pub async fn rename_session_user(&self, id: &str, username: &str) -> Result<(), crate::Error> {
+        let db = self.db.lock().await;
+        db.execute(
+            "UPDATE sessions SET username = ?1 WHERE id = ?2",
+            rusqlite::params![username, id],
+        )?;
         Ok(())
     }
 
