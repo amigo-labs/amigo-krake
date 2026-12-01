@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.18](https://github.com/amigo-labs/amigo-krake/compare/v0.1.17...v0.1.18) (2026-12-01)
+
+
+### Features
+
+* change the admin login, close plugin-packages ([39c61b7](https://github.com/amigo-labs/amigo-krake/commit/39c61b7598d12ac86eba86e9db1a5aa7c803063b))
+* **core:** rename a download owner and sign out a user's sessions (AC-06, AC-15) ([2777785](https://github.com/amigo-labs/amigo-krake/commit/27777856f69ee04276c64782a1571ddfb25ee8ea))
+* **server:** change the admin login through PUT /api/v1/account (AC-01 to AC-11, AC-15) ([15cef3a](https://github.com/amigo-labs/amigo-krake/commit/15cef3a21ce70ca1252bf6d36b8653c09a58045b))
+* **web-ui:** change the admin login under Settings &gt; Security (AC-12 to AC-14) ([673b08a](https://github.com/amigo-labs/amigo-krake/commit/673b08a255d7796b01854e1490ff759748e6a776))
+
+
+### Bug Fixes
+
+* **core:** upgrade ed25519-dalek to 3 for RUSTSEC-2026-0620 ([ffe9ec1](https://github.com/amigo-labs/amigo-krake/commit/ffe9ec1716ab98c41e218c8241da00b844cc663b))
+* **core:** upgrade ed25519-dalek to 3 for RUSTSEC-2026-0620 ([de11324](https://github.com/amigo-labs/amigo-krake/commit/de113247ac6b7a0e0e2bd427b07c8402901c2f80))
+
 ## [0.1.17](https://github.com/amigo-labs/amigo-krake/compare/v0.1.16...v0.1.17) (2026-11-27)
 
 
