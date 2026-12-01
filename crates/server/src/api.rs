@@ -1182,6 +1182,11 @@ async fn put_config(
     // a masked GET response cannot accidentally erase credentials.
     let existing = state.coordinator.config().await;
     apply_secret_passthrough(&mut new_config, &existing);
+    // The admin login changes only through `PUT /account` (spec
+    // `change-credentials`, AC-10, AC-11): a config read before a login
+    // change must not undo it when saved.
+    new_config.server.admin_username = existing.server.admin_username.clone();
+    new_config.server.admin_password_hash = existing.server.admin_password_hash.clone();
     check_auth_mode(&state, &mut new_config, &existing)
         .map_err(|error| (StatusCode::BAD_REQUEST, Json(ErrorResponse { error })))?;
 

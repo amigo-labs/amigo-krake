@@ -55,7 +55,13 @@ async fn ws_handler(
     }
     // A socket let in without a login is checked again after every config
     // change and closed once the login mode no longer lets it in (AC-08).
-    let recheck = matches!(principal, Some(Principal::Local { .. })).then(|| LocalRecheck {
+    // A login session is checked again after every config change too: a
+    // login change signs it out or renames it (spec `change-credentials`).
+    let recheck = matches!(
+        principal,
+        Some(Principal::Local { .. } | Principal::Session { .. })
+    )
+    .then(|| LocalRecheck {
         // Subscribed here, before the upgrade; `handle_socket` checks once
         // more right away, so a change between the auth decision and this
         // subscription is not missed.
@@ -68,7 +74,8 @@ async fn ws_handler(
     ws.on_upgrade(move |socket| handle_socket(socket, rx, coordinator, principal, recheck))
 }
 
-/// What a socket let in without a login needs to be checked again.
+/// What a socket let in without a login, or by a login session, needs to be
+/// checked again.
 struct LocalRecheck {
     epoch: tokio::sync::watch::Receiver<u64>,
     state: AppState,
@@ -78,7 +85,29 @@ struct LocalRecheck {
 }
 
 impl LocalRecheck {
-    async fn still_let_in(&self) -> bool {
+    /// Whether the socket of `principal` may stay open; a login session
+    /// takes the username its session row carries now.
+    async fn still_let_in(&self, principal: &mut Option<Principal>) -> bool {
+        if let Some(Principal::Session {
+            username,
+            session_id,
+        }) = principal
+        {
+            let now = chrono::Utc::now().timestamp();
+            return match self
+                .state
+                .coordinator
+                .storage()
+                .get_session(session_id)
+                .await
+            {
+                Ok(Some(row)) if row.expires_at > now => {
+                    *username = row.username;
+                    true
+                }
+                _ => false,
+            };
+        }
         crate::auth::local_principal(&self.state, self.peer, &self.headers, &self.uri)
             .await
             .is_some()
@@ -101,13 +130,13 @@ async fn handle_socket(
     mut socket: axum::extract::ws::WebSocket,
     mut rx: Receiver<DownloadEvent>,
     coordinator: Arc<Coordinator>,
-    principal: Option<Principal>,
+    mut principal: Option<Principal>,
     recheck: Option<LocalRecheck>,
 ) {
     debug!("WebSocket client connected");
     let mut epoch = recheck.as_ref().map(|r| r.epoch.clone());
     if let Some(r) = &recheck
-        && !r.still_let_in().await
+        && !r.still_let_in(&mut principal).await
     {
         let _ = socket.send(Message::Close(None)).await;
         return;
@@ -120,7 +149,7 @@ async fn handle_socket(
                 received = rx.recv() => received,
                 changed = epoch.changed() => {
                     let still = match (&recheck, changed) {
-                        (Some(r), Ok(())) => r.still_let_in().await,
+                        (Some(r), Ok(())) => r.still_let_in(&mut principal).await,
                         _ => false,
                     };
                     if !still {

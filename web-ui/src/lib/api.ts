@@ -196,6 +196,10 @@ export interface CompleteSetupBody {
   username: string;
   password: string;
 }
+/** Change the admin username, password or both (spec change-credentials). */
+export const changeAccount = (body: { username?: string; password?: string }) =>
+  api<{ username: string }>("PUT", "/account", body);
+
 export async function completeSetup(body: CompleteSetupBody, pin?: string): Promise<unknown> {
   const opts: RequestInit = {
     method: "POST",
@@ -400,6 +404,8 @@ export interface AppConfig {
     auth_mode?: string;
     /** Set when KRAKE_AUTH_MODE fixes the mode. */
     auth_mode_from_env?: boolean;
+    /** The admin username; changed only through `changeAccount`. */
+    admin_username?: string | null;
     [key: string]: unknown;
   };
   [key: string]: unknown;

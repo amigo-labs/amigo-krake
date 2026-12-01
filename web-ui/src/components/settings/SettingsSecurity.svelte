@@ -6,6 +6,7 @@
   import Banner from "@amigo-labs/krake-ui/components/Banner.svelte";
   import Button from "@amigo-labs/krake-ui/components/Button.svelte";
   import Dialog from "@amigo-labs/krake-ui/components/Dialog.svelte";
+  import SettingsAccount from "./SettingsAccount.svelte";
 
   // Who needs to log in (spec `local-auth-bypass`, AC-13 to AC-15).
   let { config, onsave }: { config: AppConfig; onsave: () => void } = $props();
@@ -72,6 +73,7 @@
     {/if}
     <Banner tone="warning" class="mt-4">{tr($locale, "security.warning")}</Banner>
   </Card>
+  <SettingsAccount {config} />
 
   {#if pending}
     {@const mode = pending}
